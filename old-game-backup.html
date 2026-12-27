@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pankaj Runner Game</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#101827;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+h1{color:#38e8ff}
+canvas{
+width:95%;
+max-width:700px;
+background:linear-gradient(#83d9ff,#e5f8ff);
+border:3px solid white;
+border-radius:12px;
+margin-top:15px;
+}
+button{
+padding:14px 30px;
+margin:12px;
+border:0;
+border-radius:12px;
+background:#13d9a0;
+font-size:18px;
+font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<h1>PANKAJ RUNNER</h1>
+<p>Tap to Jump and Avoid Obstacles!</p>
+
+<canvas id="game" width="700" height="300"></canvas>
+<br>
+<button onclick="jump()">JUMP</button>
+<button onclick="restart()">RESTART</button>
+<h2 id="score">Score: 0</h2>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let player={x:70,y:220,w:35,h:45,vy:0};
+let obstacles=[];
+let score=0;
+let gameOver=false;
+let frame=0;
+
+function jump(){
+if(gameOver)return;
+if(player.y>=220)player.vy=-13;
+}
+
+function restart(){
+player.y=220;
+player.vy=0;
+obstacles=[];
+score=0;
+frame=0;
+gameOver=false;
+loop();
+}
+
+function loop(){
+if(gameOver)return;
+
+ctx.clearRect(0,0,700,300);
+
+ctx.fillStyle="#36a852";
+ctx.fillRect(0,265,700,35);
+
+player.vy+=0.6;
+player.y+=player.vy;
+
+if(player.y>220){
+player.y=220;
+player.vy=0;
+}
+
+ctx.fillStyle="#ff8c24";
+ctx.fillRect(player.x,player.y,player.w,player.h);
+
+frame++;
+
+if(frame%90===0){
+obstacles.push({x:700,y:230,w:25,h:35});
+}
+
+for(let o of obstacles){
+o.x-=5;
+ctx.fillStyle="#e53935";
+ctx.fillRect(o.x,o.y,o.w,o.h);
+
+if(player.x<o.x+o.w &&
+player.x+player.w>o.x &&
+player.y<o.y+o.h &&
+player.y+player.h>o.y){
+gameOver=true;
+}
+}
+
+obstacles=obstacles.filter(o=>o.x>-40);
+
+if(frame%10===0)score++;
+
+document.getElementById("score").innerText="Score: "+score;
+
+if(gameOver){
+ctx.fillStyle="#111";
+ctx.font="bold 38px Arial";
+ctx.fillText("GAME OVER!",230,130);
+return;
+}
+
+requestAnimationFrame(loop);
+}
+
+canvas.addEventListener("click",jump);
+
+canvas.addEventListener("touchstart",function(e){
+e.preventDefault();
+jump();
+},{passive:false});
+
+loop();
+</script>
+
+</body>
+</html>
